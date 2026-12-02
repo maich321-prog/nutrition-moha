@@ -19,7 +19,7 @@ const PLAN = {
     },
     B: {
       nom: 'Pain + 3 œufs',
-      ingredients: ['100 g pain', '3 œufs', '1 fruit'],
+      ingredients: ['100 g pain (≈ 3 tranches, ou un peu moins d’une ½ baguette)', '3 œufs', '1 fruit'],
       macros: { kcal: 620, g: 73, p: 31, l: 21 }
     },
     C: {
@@ -31,7 +31,7 @@ const PLAN = {
 
   collation10: {
     nom: 'Sandwich',
-    ingredients: ['120 g pain', '1 garniture (voir le menu du jour)', 'Crudités',
+    ingredients: ['120 g pain (1 petit pain, ou ½ baguette, ou 3 à 4 tranches)', '1 garniture (voir le menu du jour)', 'Crudités',
                   '1 c. à soupe de fromage frais', '1 fruit'],
     garnitures: {
       thon: 'Thon nature',
@@ -40,6 +40,9 @@ const PLAN = {
     },
     macros: { kcal: 540, g: 76, p: 37, l: 7 }
   },
+
+  // Repères pour le pain (valeurs moyennes)
+  reperePain: '1 tranche de pain ≈ 35 g · 1 baguette ≈ 250 g (½ baguette ≈ 125 g, ¼ ≈ 60-70 g). Pèse une fois ton pain pour vérifier.',
 
   // Ajustements de la balance (valeurs estimées)
   // "Sans tartines" = collation de 17 h sans les 2 tartines (70 g pain + 15 g beurre de cacahuète)
@@ -54,7 +57,7 @@ const PLAN = {
   collation17: {
     nom: 'Yaourt, flocons, banane',
     ingredients: ['250 g yaourt nature', '40 g flocons', '1 banane',
-                  '2 tartines (70 g pain) + 15 g beurre de cacahuète'],
+                  '2 tartines (70 g pain : 2 tranches, ou ¼ de baguette) + 15 g beurre de cacahuète'],
     macros: { kcal: 660, g: 96, p: 25, l: 20 }
   },
 
@@ -186,7 +189,7 @@ const PLAN = {
     {
       rayon: 'Féculents',
       articles: ['Riz 1 kg', 'Pâtes 250 g', 'Semoule 350 g', 'Pommes de terre 500 g',
-                 'Petits pains de 120 g (13)', "Flocons d'avoine 600 g", 'Céréales, 1 petite boîte',
+                 'Pain : 13 petits pains de 120 g (ou 6 baguettes, ou 2 pains tranchés de 800 g)', "Flocons d'avoine 600 g", 'Céréales, 1 petite boîte',
                  'Beurre de cacahuète, 1 pot (350 g)']
     },
     {

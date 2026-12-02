@@ -438,6 +438,8 @@ function pageRecettes() {
     <h2 class="section">Déjeuner · 6 h</h2>
     ${Object.entries(PLAN.dejeuner).map(([l, r]) => carteRecette(r, l, 'dej')).join('')}
 
+    <div class="carte rappel"><b>🍞 Le pain en tranches ou en baguette</b><p class="petit">${PLAN.reperePain}</p></div>
+
     <h2 class="section">Collations</h2>
     ${carteRecette({ ...c10, nom: '10 h · ' + c10.nom }, '', '', garnis)}
     ${carteRecette({ ...PLAN.collation17, nom: '17 h · ' + PLAN.collation17.nom }, '', '')}
