@@ -17,9 +17,7 @@ const ONGLETS = [
   { id: 'jour',     court: 'Jour',     titre: "Aujourd'hui" },
   { id: 'semaine',  court: 'Semaine',  titre: 'Menu de la semaine' },
   { id: 'courses',  court: 'Courses',  titre: 'Courses' },
-  { id: 'prep',     court: 'Prép',     titre: 'Préparation' },
-  { id: 'recettes', court: 'Recettes', titre: 'Recettes' },
-  { id: 'poids',    court: 'Poids',    titre: 'Mon poids' },
+  { id: 'prep',     court: 'Prép',     titre: 'Préparation et recettes' },
   { id: 'objectif', court: 'Objectif', titre: 'Objectif 60 kg' }
 ];
 
@@ -169,20 +167,20 @@ function repasDuJour(i, ajustement = analyser().ajustement) {
   const liste = PLAN.momentsDuJour.map(moment => {
     let r;
     if (moment.id === 'dej') {
-      r = { lettre: m.dej, type: 'dej', ...PLAN.dejeuner[m.dej] };
+      r = { lettre: m.dej, type: 'dej', ...PLAN.dejeuner[m.dej], recette: 'dej-' + m.dej };
     } else if (moment.id === 'coll10') {
       const garniture = PLAN.collation10.garnitures[m.garniture];
-      r = { ...PLAN.collation10,
+      r = { ...PLAN.collation10, recette: 'coll10',
             ingredients: PLAN.collation10.ingredients.map(x => x.startsWith('1 garniture') ? garniture : x) };
     } else if (moment.id === 'coll17') {
-      r = { ...PLAN.collation17 };
+      r = { ...PLAN.collation17, recette: 'coll17' };
       if (ajustement === 'moins' || ajustement === 'maintien') {
         r = { ...r, macros: PLAN.sansTartines, ajuste: 'Sans les 2 tartines (règle de la balance).',
               ingredients: r.ingredients.filter(x => !x.includes('tartines')) };
       }
     } else {
       const choix = m[moment.id];
-      r = { lettre: choix.plat, type: 'plat', ...PLAN.plats[choix.plat] };
+      r = { lettre: choix.plat, type: 'plat', ...PLAN.plats[choix.plat], recette: 'plat-' + choix.plat };
       if (choix.texte) { r.nom = choix.texte; r.note = 'Macros comptées comme le plat A.'; }
     }
     return { moment, ...r };
@@ -248,16 +246,25 @@ function pageJour() {
   const cartes = repas.map(r => {
     const fait = coches.includes(r.moment.id);
     const titre = `${r.lettre ? badge(r.lettre, r.type) : ''}${r.nom}`;
+    // Avec une recette : toute la carte (sauf la case) ouvre la recette
+    const balise = r.recette ? `a href="#recettes/${r.recette}"` : 'div';
+    const fin = r.recette ? 'a' : 'div';
     return `
       <article class="carte repas ${fait ? 'fait' : ''}">
-        ${caseACocher('repas', r.moment.id, fait,
-          `<span class="moment">${r.moment.heure} · ${r.moment.nom}</span><span class="repas-nom">${titre}</span>`)}
-        <div class="repas-detail">
-          ${liste(r.ingredients)}
-          ${r.note ? `<p class="note">${r.note}</p>` : ''}
-          ${r.ajuste ? `<p class="ajuste">${r.ajuste}</p>` : ''}
-          ${macrosHTML(r.macros)}
-        </div>
+        <label class="case-seule" aria-label="Repas mangé : ${r.moment.nom} ${r.moment.heure}">
+          <input type="checkbox" data-action="repas" data-id="${r.moment.id}" ${fait ? 'checked' : ''}>
+          <span class="coche" aria-hidden="true"></span>
+        </label>
+        <${balise} class="repas-corps">
+          <span class="moment">${r.moment.heure} · ${r.moment.nom}</span>
+          <span class="repas-nom">${titre}${r.recette ? '<span class="fleche" aria-hidden="true">›</span>' : ''}</span>
+          <div class="repas-detail">
+            ${liste(r.ingredients)}
+            ${r.note ? `<p class="note">${r.note}</p>` : ''}
+            ${r.ajuste ? `<p class="ajuste">${r.ajuste}</p>` : ''}
+            ${macrosHTML(r.macros)}
+          </div>
+        </${fin}>
       </article>`;
   }).join('');
 
@@ -345,7 +352,7 @@ function pageSemaine() {
       <ul class="legende">${legende(PLAN.dejeuner, 'dej')}</ul>
       <h3>Dîner et souper</h3>
       <ul class="legende">${legende(PLAN.plats, 'plat')}</ul>
-      <p class="note">Les quantités sont dans l'onglet Recettes.</p>
+      <p class="note">Les quantités sont dans l'onglet Prép → Recettes.</p>
     </div>`;
 }
 
@@ -380,6 +387,14 @@ function pageCourses() {
 // =====================================================================
 //  ONGLET PRÉPARATION
 // =====================================================================
+let sousVue = 'prep'; // 'prep' ou 'recettes' dans l'onglet Prép
+
+function pageCuisine() {
+  const choix = [['prep', '🍳 Préparation'], ['recettes', '📖 Recettes']].map(([id, nom]) =>
+    `<a class="segment ${sousVue === id ? 'choisi' : ''}" href="#${id}">${nom}</a>`).join('');
+  return `<nav class="segments">${choix}</nav>${sousVue === 'recettes' ? pageRecettes() : pagePrep()}`;
+}
+
 function pagePrep() {
   const coches = Stock.lire('prep', []);
   const auj = indexJour();
@@ -420,9 +435,9 @@ function pagePrep() {
 // =====================================================================
 //  ONGLET RECETTES
 // =====================================================================
-function carteRecette(r, lettre, type, extra = '') {
+function carteRecette(r, lettre, type, extra = '', id = '') {
   return `
-    <article class="carte recette">
+    <article class="carte recette" ${id ? `id="r-${id}"` : ''}>
       <h3>${lettre ? badge(lettre, type) : ''}${r.nom}</h3>
       ${liste(r.ingredients)}
       ${extra}
@@ -436,17 +451,17 @@ function pageRecettes() {
   const garnis = `<p class="sous">Garniture selon le jour :</p>${liste(Object.values(c10.garnitures))}`;
   return `
     <h2 class="section">Déjeuner · 6 h</h2>
-    ${Object.entries(PLAN.dejeuner).map(([l, r]) => carteRecette(r, l, 'dej')).join('')}
+    ${Object.entries(PLAN.dejeuner).map(([l, r]) => carteRecette(r, l, 'dej', '', 'dej-' + l)).join('')}
 
     <div class="carte rappel"><b>🍞 Le pain en tranches ou en baguette</b><p class="petit">${PLAN.reperePain}</p></div>
 
     <h2 class="section">Collations</h2>
-    ${carteRecette({ ...c10, nom: '10 h · ' + c10.nom }, '', '', garnis)}
-    ${carteRecette({ ...PLAN.collation17, nom: '17 h · ' + PLAN.collation17.nom }, '', '')}
+    ${carteRecette({ ...c10, nom: '10 h · ' + c10.nom }, '', '', garnis, 'coll10')}
+    ${carteRecette({ ...PLAN.collation17, nom: '17 h · ' + PLAN.collation17.nom }, '', '', '', 'coll17')}
 
     <h2 class="section">Dîner et souper</h2>
     <p class="note">Quantités crues, pour 1 portion.</p>
-    ${Object.entries(PLAN.plats).map(([l, r]) => carteRecette(r, l, 'plat')).join('')}`;
+    ${Object.entries(PLAN.plats).map(([l, r]) => carteRecette(r, l, 'plat', '', 'plat-' + l)).join('')}`;
 }
 
 // =====================================================================
@@ -526,7 +541,7 @@ function pagePoids() {
   }).join('');
 
   return `
-    <section class="carte">
+    <section class="carte" id="pesee">
       <h2>Nouvelle pesée</h2>
       <p class="petit">Le mercredi matin, à jeun, en caleçon.</p>
       <form id="form-pesee" class="form-pesee">
@@ -579,6 +594,8 @@ function pageObjectif() {
         ? `encore ${kg(reste)} kg, environ ${semaines} semaine${semaines > 1 ? 's' : ''} (vers le ${dateFin.toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })})`
         : 'objectif atteint, on reste stable'}</p>
     </section>
+
+    ${pagePoids()}
 
     <section class="carte">
       <h2>Chaque jour</h2>
@@ -660,10 +677,12 @@ function importer(fichier) {
 //  NAVIGATION ET CLICS
 // =====================================================================
 const PAGES = {
-  jour: pageJour, semaine: pageSemaine, courses: pageCourses, prep: pagePrep,
-  recettes: pageRecettes, poids: pagePoids, objectif: pageObjectif
+  jour: pageJour, semaine: pageSemaine, courses: pageCourses, prep: pageCuisine, objectif: pageObjectif
 };
+// Adresses spéciales : #recettes → onglet Prép (vue Recettes), #poids → onglet Objectif
+const ALIAS = { recettes: 'prep', poids: 'objectif' };
 let ongletActuel = 'jour';
+let adresseActuelle = 'jour';
 
 function dessinerOnglets(actif) {
   document.getElementById('onglets').innerHTML = ONGLETS.map(o => `
@@ -676,17 +695,33 @@ function dessinerOnglets(actif) {
 }
 
 // Redessine la page ouverte (garde la position de l'écran si "garderPosition")
-function ouvrir(id, garderPosition = false) {
+// adresse : "jour", "prep", "recettes", "recettes/plat-A", "poids"…
+function ouvrir(adresse, garderPosition = false) {
+  const [base, cible] = (adresse || 'jour').split('/');
+  const id = ALIAS[base] || base;
   const onglet = ONGLETS.find(o => o.id === id) || ONGLETS[0];
   if (onglet.id !== ongletActuel) decalageJour = 0;
+  if (base === 'recettes') sousVue = 'recettes';
+  else if (base === 'prep') sousVue = 'prep';
   ongletActuel = onglet.id;
+  adresseActuelle = adresse || 'jour';
   const y = window.scrollY;
+  document.body.classList.toggle('sans-titre', onglet.id === 'jour'); // pas de titre en haut sur Jour
   document.getElementById('titre').textContent = onglet.titre;
   document.getElementById('contenu').innerHTML = PAGES[onglet.id]();
   dessinerOnglets(onglet.id);
   window.scrollTo(0, garderPosition ? y : 0);
+
+  // Aller directement à une recette (#recettes/plat-A) ou à la pesée (#poids)
+  const vise = cible ? document.getElementById('r-' + cible)
+             : base === 'poids' ? document.getElementById('pesee') : null;
+  if (vise && !garderPosition) {
+    vise.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -80);
+    vise.classList.add('surligne');
+  }
 }
-const rafraichir = () => ouvrir(ongletActuel, true);
+const rafraichir = () => ouvrir(adresseActuelle, true);
 
 document.getElementById('onglets').addEventListener('click', e => {
   const bouton = e.target.closest('.onglet');
