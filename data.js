@@ -66,47 +66,74 @@ const PLAN = {
     A: {
       nom: 'Poulet-riz',
       ingredients: ['110 g riz', '150 g filet de poulet', '200 g légumes', "12 g huile d'olive"],
+      lot: [[110, 'g riz'], [150, 'g poulet'], [200, 'g légumes'], [1, "c. à soupe d'huile"]],
+      etapes: ['Poulet en cubes + paprika, cumin, ail, sel. Au four 200 °C, 20 min.',
+               'Riz : 12 min.',
+               'Légumes à la poêle ou à la vapeur.'],
       macros: { kcal: 710, g: 94, p: 44, l: 17 }
     },
     B: {
       nom: 'Bœuf-pâtes',
       ingredients: ['110 g pâtes', '150 g bœuf haché 5 %', '200 g légumes (sauce tomate)', '12 g huile'],
+      lot: [[110, 'g pâtes'], [150, 'g bœuf haché'], [200, 'g légumes (oignon, courgette, tomates concassées)'], [1, "c. à soupe d'huile"]],
+      etapes: ['Bœuf + oignon à la poêle, puis courgette et tomates 15 min.',
+               'Pâtes al dente, puis mélanger avec la sauce au bœuf.'],
       macros: { kcal: 740, g: 88, p: 46, l: 22 }
     },
     C: {
       nom: 'Dinde-patates',
       ingredients: ['450 g pommes de terre (ou patates douces)', '150 g dinde',
                     '200 g haricots verts', '12 g huile'],
+      lot: [[150, 'g dinde'], [450, 'g pommes de terre'], [200, 'g haricots verts'], [1, "c. à soupe d'huile"]],
+      etapes: ['Dinde en cubes à la poêle.',
+               'Pommes de terre en dés à l\'air fryer, 20 min à 200 °C.',
+               'Haricots verts à la vapeur.'],
+      congelation: false,
       macros: { kcal: 670, g: 87, p: 47, l: 15 }
     },
     D: {
       nom: 'Poisson-riz',
       ingredients: ['110 g riz', '180 g cabillaud ou colin', '200 g légumes', '12 g huile'],
+      lot: [[110, 'g riz'], [180, 'g cabillaud ou colin'], [200, 'g légumes'], [1, "c. à soupe d'huile"]],
+      etapes: ['Poisson au four 200 °C, 12-15 min, avec citron et épices.',
+               'Riz : 12 min.',
+               'Légumes à la poêle ou à la vapeur.'],
+      congelation: false,
       macros: { kcal: 690, g: 94, p: 43, l: 15 }
     },
     E: {
-      nom: 'Kefta-semoule',
-      ingredients: ['110 g semoule', '150 g bœuf haché 5 %', '200 g légumes', '12 g huile'],
-      note: 'Kefta : oignon râpé, persil, cumin, coriandre.',
-      macros: { kcal: 730, g: 88, p: 46, l: 21 }
+      nom: 'Kefta-potatoes rôties',
+      ingredients: ['450 g pommes de terre (en quartiers)', '150 g bœuf haché 5 %', '200 g poivrons et oignons grillés', '12 g huile',
+                    '1 c. à soupe de yaourt nature (sauce blanche : citron, ail, sel)'],
+      lot: [[450, 'g pommes de terre'], [150, 'g bœuf haché'], [200, 'g poivrons et oignons'], [1, "c. à soupe d'huile"]],
+      etapes: ['Potatoes : quartiers + huile, paprika, ail, sel. Au four ou à l\'air fryer 200 °C, 25-30 min, bien dorées.',
+               'Kefta en boulettes, à la poêle ou au four 15 min.',
+               'Poivrons et oignons en lanières, grillés à la poêle 10 min.',
+               'Sauce blanche à part : à mettre après le micro-ondes.'],
+      congelation: false,
+      note: 'Kefta : oignon râpé, persil, cumin, coriandre. Potatoes : paprika, ail, bien dorées.',
+      macros: { kcal: 730, g: 89, p: 45, l: 20 }
     }
   },
 
-  // ===== Menu de la semaine (0 = lundi … 6 = dimanche) =====
-  // dej = déjeuner (6 h), garniture = sandwich de 10 h, diner = midi, souper = soir.
-  // "texte" remplace le nom du plat quand c'est spécial (le dimanche).
+  // ===== Menu de la semaine =====
+  // Ici : combien de fois par semaine. planning.js choisit les jours tout seul
+  // (les repas identiques sont le plus éloignés possible).
   jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
-  menu: [
-    { dej: 'A', garniture: 'thon',   diner: { plat: 'A' }, souper: { plat: 'B' } },
-    { dej: 'B', garniture: 'poulet', diner: { plat: 'A' }, souper: { plat: 'B' } },
-    { dej: 'A', garniture: 'oeufs',  diner: { plat: 'A' }, souper: { plat: 'D' } },
-    { dej: 'C', garniture: 'thon',   diner: { plat: 'D' }, souper: { plat: 'E' } },
-    { dej: 'A', garniture: 'poulet', diner: { plat: 'E' }, souper: { plat: 'C' } },
-    { dej: 'B', garniture: 'thon',   diner: { plat: 'A' }, souper: { plat: 'E' } },
-    { dej: 'A', garniture: 'oeufs',
-      diner:  { plat: 'A', texte: 'Couscous de maman (ou A)', court: 'Couscous' },
-      souper: { plat: 'A', texte: 'Libre, même structure (ou A)', court: 'Libre' } }
-  ],
+  frequences: {
+    dejeuner:   { A: 4, B: 2, C: 1 },
+    garnitures: { thon: 3, poulet: 2, oeufs: 2 },
+    plats:      { A: 4, B: 2, C: 1, D: 2, E: 3 }  // 12 repas, sans le dimanche
+  },
+  // Repas qui ne bougent pas (6 = dimanche). "plat" = plat de remplacement et macros comptées.
+  repasFixes: {
+    6: {
+      diner:  { plat: 'C', texte: 'Tajine de maman, avec pommes de terre (ou C)', court: 'Tajine' },
+      souper: { plat: 'B', texte: 'Libre, même structure (ou B)', court: 'Libre' }
+    }
+  },
+  // Cases : 0 = lundi midi, 1 = lundi soir, 2 = mardi midi… La 4 (mercredi midi) est congelée.
+  caseCongelee: 4,
 
   // Petits rappels affichés dans "Aujourd'hui" (0 = lundi … 6 = dimanche)
   rappels: {
@@ -126,46 +153,10 @@ const PLAN = {
   ],
 
   // ===== Préparation =====
+  // "cases" = repas couverts. Les plats et les étapes sont remplis par planning.js.
   preparation: [
-    {
-      id: 'dimanche',
-      titre: 'Dimanche',
-      duree: 'environ 1 h 30',
-      boites: '5 boîtes',
-      lots: [
-        '3 × A Poulet-riz (330 g riz, 450 g poulet, 600 g légumes, 3 c. à soupe d\'huile) → lundi, mardi et mercredi dîner',
-        '2 × B Bœuf-pâtes (220 g pâtes, 300 g bœuf haché, 400 g légumes : oignon, courgette, tomates concassées, 2 c. à soupe d\'huile) → lundi et mardi souper'
-      ],
-      etapes: [
-        'Poulet en cubes + paprika, cumin, ail, sel. Au four 200 °C, 20 min.',
-        'Riz : 12 min.',
-        'Légumes à la poêle ou à la vapeur.',
-        'Bœuf + oignon à la poêle, puis courgette et tomates 15 min.',
-        'Pâtes al dente, puis mélanger avec la sauce au bœuf.',
-        'Laisser refroidir, puis répartir dans les 5 boîtes.',
-        'La boîte du mercredi midi va au congélateur (la sortir mardi soir).'
-      ]
-    },
-    {
-      id: 'mercredi',
-      titre: 'Mercredi après l\'école',
-      duree: 'environ 1 h 15',
-      boites: '5 boîtes',
-      lots: [
-        '2 × D Poisson-riz (220 g riz, 360 g cabillaud ou colin, 400 g légumes, 2 c. à soupe d\'huile) → mercredi souper et jeudi dîner',
-        '2 × E Kefta-semoule (220 g semoule, 300 g bœuf haché, 400 g légumes, 2 c. à soupe d\'huile) → jeudi souper et vendredi dîner',
-        '1 × C Dinde-patates (150 g dinde, 450 g pommes de terre, 200 g haricots verts, 1 c. à soupe d\'huile) → vendredi souper'
-      ],
-      etapes: [
-        'Poisson au four 200 °C, 12-15 min, avec citron et épices.',
-        'Kefta en boulettes, à la poêle ou au four 15 min.',
-        'Dinde en cubes à la poêle.',
-        'Pommes de terre en dés à l\'air fryer, 20 min à 200 °C.',
-        'Riz (12 min) et semoule (eau bouillante, couvercle 5 min).',
-        'Légumes à la poêle ou à la vapeur.',
-        'Laisser refroidir, puis répartir dans les 5 boîtes.'
-      ]
-    }
+    { id: 'dimanche', titre: 'Dimanche', duree: 'environ 1 h 45', cases: [0, 1, 2, 3, 4] },
+    { id: 'mercredi', titre: 'Mercredi après l\'école', duree: 'environ 1 h 45', cases: [5, 6, 7, 8, 9] }
   ],
   conservation: [
     'Frigo : 3 jours maximum.',
@@ -188,19 +179,19 @@ const PLAN = {
     },
     {
       rayon: 'Féculents',
-      articles: ['Riz 1 kg', 'Pâtes 250 g', 'Semoule 350 g', 'Pommes de terre 500 g',
+      articles: ['Riz 1 kg', 'Pâtes 250 g', 'Pommes de terre 2 kg',
                  'Pain : 13 petits pains de 120 g (ou 6 baguettes, ou 2 pains tranchés de 800 g)', "Flocons d'avoine 600 g", 'Céréales, 1 petite boîte',
                  'Beurre de cacahuète, 1 pot (350 g)']
     },
     {
       rayon: 'Frais',
-      articles: ['Lait demi-écrémé 2 L', 'Yaourt nature, 7 pots de 250 g', 'Œufs, 12',
+      articles: ['Lait demi-écrémé 2 L', 'Yaourt nature, 7 pots de 250 g + 1 petit (sauce blanche)', 'Œufs, 12',
                  'Fromage frais, 1 petite boîte', 'Bananes, 11', 'Pommes ou oranges, 9']
     },
     {
       rayon: 'Légumes (environ 3 kg)',
       articles: ['Brocoli 800 g', 'Courgettes 600 g', 'Carottes 400 g', 'Haricots verts 200 g',
-                 'Poivrons ou épinards 400 g', 'Oignons 300 g', 'Tomates concassées, 1 boîte',
+                 'Poivrons 500 g', 'Oignons 400 g', 'Tomates concassées, 1 boîte',
                  'Tomate + concombre + salade (sandwichs)']
     },
     {

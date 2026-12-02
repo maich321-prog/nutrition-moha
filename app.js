@@ -181,7 +181,7 @@ function repasDuJour(i, ajustement = analyser().ajustement) {
     } else {
       const choix = m[moment.id];
       r = { lettre: choix.plat, type: 'plat', ...PLAN.plats[choix.plat], recette: 'plat-' + choix.plat };
-      if (choix.texte) { r.nom = choix.texte; r.note = 'Macros comptées comme le plat A.'; }
+      if (choix.texte) { r.nom = choix.texte; r.note = `Macros comptées comme le plat ${choix.plat}.`; }
     }
     return { moment, ...r };
   });
@@ -362,12 +362,12 @@ function pageSemaine() {
 function pageCourses() {
   const coches = Stock.lire('courses', []);
   const total = PLAN.courses.reduce((n, r) => n + r.articles.length, 0);
-  const faits = coches.length;
-  const rayons = PLAN.courses.map((r, ri) => `
+  const faits = PLAN.courses.flatMap(r => r.articles).filter(a => coches.includes(a)).length;
+  const rayons = PLAN.courses.map(r => `
     <section class="carte">
       <h2>${r.rayon}</h2>
-      ${r.articles.map((a, ai) => {
-        const id = `${ri}-${ai}`;
+      ${r.articles.map(a => {
+        const id = a; // le nom, pour que les coches suivent l'article si la liste change
         return caseACocher('course', id, coches.includes(id), a);
       }).join('')}
     </section>`).join('');
@@ -403,7 +403,7 @@ function pagePrep() {
   // La prochaine prep s'affiche en premier
   const ordre = PLAN.preparation.slice().sort((a, b) => (b.id === prochaine) - (a.id === prochaine));
   const sessions = ordre.map(s => {
-    const ids = s.etapes.map((_, k) => `${s.id}-${k}`);
+    const ids = s.etapes.map(e => `${s.id}-${e}`);
     const faits = ids.filter(id => coches.includes(id)).length;
     return `
       <section class="carte ${s.id === prochaine ? 'en-avant' : ''}">
@@ -415,7 +415,7 @@ function pagePrep() {
         <h3>Ce qu'on prépare</h3>
         ${liste(s.lots)}
         <h3>Étapes</h3>
-        ${s.etapes.map((e, k) => caseACocher('prep', `${s.id}-${k}`, coches.includes(`${s.id}-${k}`), e)).join('')}
+        ${s.etapes.map(e => caseACocher('prep', `${s.id}-${e}`, coches.includes(`${s.id}-${e}`), e)).join('')}
         <button class="bouton petit-bouton" data-action="vider" data-id="prep-${s.id}">Tout décocher</button>
       </section>`;
   }).join('');
@@ -769,7 +769,7 @@ function ouvrir(adresse, garderPosition = false) {
 
   // Petit "pop" sur la case qu'on vient de cocher
   if (dernierCoche) {
-    const el = document.querySelector(`#contenu input[data-id="${dernierCoche}"]`);
+    const el = document.querySelector(`#contenu input[data-id="${CSS.escape(dernierCoche)}"]`);
     if (el && el.checked) el.closest('label').classList.add('pop');
     dernierCoche = null;
   }

@@ -1,7 +1,7 @@
 // sw.js : le "service worker" garde l'appli dans le téléphone pour qu'elle marche sans internet.
 // Avec internet, l'appli prend toujours la dernière version du site.
 // Augmenter VERSION (v2 → v3…) seulement si on ajoute ou renomme un fichier.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'nutrition-moha-' + VERSION;
 
 const FICHIERS = [
@@ -10,6 +10,7 @@ const FICHIERS = [
   './style.css',
   './app.js',
   './data.js',
+  './planning.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

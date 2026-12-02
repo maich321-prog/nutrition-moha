@@ -8,3 +8,4 @@
 - Mise à jour : modifier, tester avec `python -m http.server 8765`, puis `git add . ; git commit ; git push`. Si un fichier est ajouté/renommé : liste + `VERSION` dans `sw.js`.
 - Le navigateur intégré de l'appli Claude bloque les service workers : tester le hors-ligne dans Chrome.
 - Halal : rien de haram dans les repas.
+- Menu : `data.js` donne les fréquences, `planning.js` choisit les jours (espacement maximum) et remplit les préparations. Test : `node tests/planning.test.js`. Jamais de semoule.
