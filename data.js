@@ -164,7 +164,7 @@ const PLAN = {
     'Sortir la viande et le poisson du congélateur la veille.'
   ],
   materiel: [
-    '10 boîtes en verre de 800 à 1000 ml',
+    '5 boîtes en verre de 800 à 1000 ml (lavées puis réutilisées le mercredi ; une 6e en réserve si tu veux)',
     '2 petites boîtes de 400-500 ml',
     '1 boîte à sandwich'
   ],
