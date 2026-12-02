@@ -509,3 +509,76 @@ a.repas-corps:active { background: var(--ligne); }
 
 /* Recette visée depuis "Aujourd'hui" */
 .surligne { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* =====================================================================
+   ANIMATIONS
+   ===================================================================== */
+:root { --doux: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* La page glisse en entrant */
+@keyframes entre-droite { from { opacity: 0; transform: translateX(36px); } }
+@keyframes entre-gauche { from { opacity: 0; transform: translateX(-36px); } }
+.entre-droite { animation: entre-droite 0.32s var(--doux); }
+.entre-gauche { animation: entre-gauche 0.32s var(--doux); }
+
+/* Les cartes arrivent l'une après l'autre */
+@keyframes monte { from { opacity: 0; transform: translateY(10px); } }
+.entre-droite > *, .entre-gauche > * { animation: monte 0.4s var(--doux) backwards; }
+.entre-droite > :nth-child(2), .entre-gauche > :nth-child(2) { animation-delay: 0.03s; }
+.entre-droite > :nth-child(3), .entre-gauche > :nth-child(3) { animation-delay: 0.06s; }
+.entre-droite > :nth-child(4), .entre-gauche > :nth-child(4) { animation-delay: 0.09s; }
+.entre-droite > :nth-child(5), .entre-gauche > :nth-child(5) { animation-delay: 0.12s; }
+.entre-droite > :nth-child(n+6), .entre-gauche > :nth-child(n+6) { animation-delay: 0.15s; }
+
+/* Barres de progression qui se remplissent */
+.barre div { transition: width 0.7s var(--doux); }
+
+/* Case cochée : petit "pop" */
+@keyframes pop { 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.pop .coche { animation: pop 0.35s var(--doux); }
+
+/* Onglet choisi : l'icône saute */
+@keyframes saute { 30% { transform: translateY(-5px) scale(1.12); } 100% { transform: none; } }
+.onglet.saute svg { animation: saute 0.45s var(--doux); }
+.onglet svg, .onglet span { transition: color 0.2s; }
+
+/* Boutons et cartes cliquables qui s'enfoncent un peu */
+.bouton, .rond, .onglet, .segment, a.repas-corps, .case-seule {
+  transition: transform 0.15s var(--doux), background 0.2s, color 0.2s;
+}
+.rond:active, .onglet:active, .segment:active { transform: scale(0.92); }
+a.repas-corps:active { transform: scale(0.985); }
+
+/* Préparation | Recettes : le fond rouge glisse */
+.segments { position: relative; }
+.segments::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 6px);
+  border-radius: 10px;
+  background: var(--accent);
+  transition: transform 0.35s var(--doux);
+}
+.segments[data-vue="recettes"]::before { transform: translateX(calc(100% + 4px)); }
+.segment { position: relative; z-index: 1; }
+.segment.choisi { background: none; color: #fff; }
+
+/* Recette visée : contour qui pulse */
+@keyframes pulse {
+  0% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 0 var(--accent-doux); }
+  50% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 8px var(--accent-doux); }
+  100% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 0 var(--accent-doux); }
+}
+.surligne { animation: pulse 0.9s var(--doux) 0.2s 2; }
+
+/* Message après une pesée */
+@keyframes apparait { from { opacity: 0; transform: scale(0.97); } }
+.message { animation: apparait 0.4s var(--doux); }
+
+/* Si le téléphone demande moins d'animations : on coupe tout */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -392,7 +392,7 @@ let sousVue = 'prep'; // 'prep' ou 'recettes' dans l'onglet Prép
 function pageCuisine() {
   const choix = [['prep', '🍳 Préparation'], ['recettes', '📖 Recettes']].map(([id, nom]) =>
     `<a class="segment ${sousVue === id ? 'choisi' : ''}" href="#${id}">${nom}</a>`).join('');
-  return `<nav class="segments">${choix}</nav>${sousVue === 'recettes' ? pageRecettes() : pagePrep()}`;
+  return `<nav class="segments" data-vue="${sousVue}">${choix}</nav>${sousVue === 'recettes' ? pageRecettes() : pagePrep()}`;
 }
 
 function pagePrep() {
@@ -684,9 +684,9 @@ const ALIAS = { recettes: 'prep', poids: 'objectif' };
 let ongletActuel = 'jour';
 let adresseActuelle = 'jour';
 
-function dessinerOnglets(actif) {
+function dessinerOnglets(actif, nouveau = false) {
   document.getElementById('onglets').innerHTML = ONGLETS.map(o => `
-    <button class="onglet ${o.id === actif ? 'actif' : ''}" data-id="${o.id}"
+    <button class="onglet ${o.id === actif ? 'actif' : ''} ${o.id === actif && nouveau ? 'saute' : ''}" data-id="${o.id}"
             aria-label="${o.titre}" ${o.id === actif ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round">${ICONES[o.id]}</svg>
@@ -696,29 +696,93 @@ function dessinerOnglets(actif) {
 
 // Redessine la page ouverte (garde la position de l'écran si "garderPosition")
 // adresse : "jour", "prep", "recettes", "recettes/plat-A", "poids"…
+// ===== Animations =====
+const MOUVEMENT = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let directionForcee = null;   // 'droite' ou 'gauche' (flèches des jours)
+let dernierCoche = null;      // case qui vient d'être cochée (petit "pop")
+
+// La page glisse : depuis la droite si on avance, depuis la gauche si on recule
+function glisser(sens) {
+  const c = document.getElementById('contenu');
+  c.classList.remove('entre-droite', 'entre-gauche');
+  if (!MOUVEMENT || !sens) return;
+  void c.offsetWidth; // relance l'animation
+  c.classList.add('entre-' + sens);
+}
+
+// Les barres partent de leur ancienne largeur (ou de 0) et se remplissent
+function animerBarres(anciennes) {
+  const barres = [...document.querySelectorAll('#contenu .barre > div')];
+  barres.forEach((b, k) => {
+    const vers = b.style.width;
+    b.style.transition = 'none';
+    b.style.width = anciennes[k] ?? '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      b.style.transition = '';
+      b.style.width = vers;
+    }));
+  });
+}
+
 function ouvrir(adresse, garderPosition = false) {
   const [base, cible] = (adresse || 'jour').split('/');
   const id = ALIAS[base] || base;
   const onglet = ONGLETS.find(o => o.id === id) || ONGLETS[0];
+  const ancienOnglet = ongletActuel;
+  const ancienneVue = sousVue;
   if (onglet.id !== ongletActuel) decalageJour = 0;
   if (base === 'recettes') sousVue = 'recettes';
   else if (base === 'prep') sousVue = 'prep';
+
+  // Sens du glissement
+  let sens = null;
+  if (!garderPosition) {
+    const avant = ONGLETS.findIndex(o => o.id === ancienOnglet);
+    const apres = ONGLETS.findIndex(o => o.id === onglet.id);
+    if (directionForcee) sens = directionForcee;
+    else if (cible) sens = 'droite';
+    else if (apres !== avant) sens = apres > avant ? 'droite' : 'gauche';
+    else if (sousVue !== ancienneVue) sens = sousVue === 'recettes' ? 'droite' : 'gauche';
+    else sens = 'droite';
+  }
+  directionForcee = null;
+
   ongletActuel = onglet.id;
   adresseActuelle = adresse || 'jour';
   const y = window.scrollY;
+  const anciennesBarres = garderPosition
+    ? [...document.querySelectorAll('#contenu .barre > div')].map(b => b.style.width) : [];
   document.body.classList.toggle('sans-titre', onglet.id === 'jour'); // pas de titre en haut sur Jour
   document.getElementById('titre').textContent = onglet.titre;
   document.getElementById('contenu').innerHTML = PAGES[onglet.id]();
-  dessinerOnglets(onglet.id);
+  dessinerOnglets(onglet.id, onglet.id !== ancienOnglet);
   window.scrollTo(0, garderPosition ? y : 0);
+  glisser(sens);
+  animerBarres(anciennesBarres);
 
-  // Aller directement à une recette (#recettes/plat-A) ou à la pesée (#poids)
+  // Le curseur Préparation / Recettes glisse d'un côté à l'autre
+  const seg = document.querySelector('.segments');
+  if (seg && MOUVEMENT && ancienneVue !== sousVue && ancienOnglet === onglet.id) {
+    seg.dataset.vue = ancienneVue;
+    requestAnimationFrame(() => requestAnimationFrame(() => { seg.dataset.vue = sousVue; }));
+  }
+
+  // Petit "pop" sur la case qu'on vient de cocher
+  if (dernierCoche) {
+    const el = document.querySelector(`#contenu input[data-id="${dernierCoche}"]`);
+    if (el && el.checked) el.closest('label').classList.add('pop');
+    dernierCoche = null;
+  }
+
+  // Aller en douceur à une recette (#recettes/plat-A) ou à la pesée (#poids)
   const vise = cible ? document.getElementById('r-' + cible)
              : base === 'poids' ? document.getElementById('pesee') : null;
   if (vise && !garderPosition) {
-    vise.scrollIntoView({ block: 'start' });
-    window.scrollBy(0, -80);
-    vise.classList.add('surligne');
+    const haut = vise.getBoundingClientRect().top + window.scrollY - 80;
+    setTimeout(() => {
+      window.scrollTo({ top: haut, behavior: MOUVEMENT ? 'smooth' : 'auto' });
+      vise.classList.add('surligne');
+    }, MOUVEMENT ? 220 : 0);
   }
 }
 const rafraichir = () => ouvrir(adresseActuelle, true);
@@ -735,6 +799,7 @@ const contenu = document.getElementById('contenu');
 contenu.addEventListener('change', e => {
   const el = e.target;
   const { action, id } = el.dataset;
+  if (el.checked) dernierCoche = id;
   if (action === 'repas') cocherRepas(id, el.checked);
   else if (action === 'course' || action === 'prep') {
     const cle = action === 'course' ? 'courses' : 'prep';
@@ -754,7 +819,9 @@ contenu.addEventListener('click', e => {
   if (!el) return;
   const { action, id } = el.dataset;
   if (action === 'jour') {
+    const avant = decalageJour;
     decalageJour = id === '0' ? 0 : decalageJour + Number(id);
+    directionForcee = decalageJour >= avant ? 'droite' : 'gauche';
     ouvrir('jour');
   } else if (action === 'vider') {
     if (id === 'courses') Stock.ecrire('courses', []);
