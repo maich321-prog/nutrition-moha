@@ -1,0 +1,219 @@
+// data.js : toutes les données du plan nutrition.
+// Pour changer un repas, une quantité ou une course : c'est ici, rien d'autre à toucher.
+// Macros : kcal, g = glucides, p = protéines, l = lipides (en grammes).
+
+const PLAN = {
+  // ===== Objectif =====
+  depart: { poids: 55.6, date: '2026-12-02' },
+  objectif: 60.0,
+  gainParSemaine: 0.4,
+  maintienDes: 59.5,
+  cible: { kcal: 3200, g: 445, p: 175, l: 75 },
+
+  // ===== Les repas =====
+  dejeuner: {
+    A: {
+      nom: 'Porridge banane-miel',
+      ingredients: ["80 g flocons d'avoine", '300 ml lait', '1 banane', '15 g miel'],
+      macros: { kcal: 575, g: 101, p: 22, l: 11 }
+    },
+    B: {
+      nom: 'Pain + 3 œufs',
+      ingredients: ['100 g pain', '3 œufs', '1 fruit'],
+      macros: { kcal: 620, g: 73, p: 31, l: 21 }
+    },
+    C: {
+      nom: 'Céréales + yaourt',
+      ingredients: ['80 g céréales', '300 ml lait', '125 g yaourt'],
+      macros: { kcal: 520, g: 82, p: 21, l: 10 }
+    }
+  },
+
+  collation10: {
+    nom: 'Sandwich',
+    ingredients: ['120 g pain', '1 garniture (voir le menu du jour)', 'Crudités',
+                  '1 c. à soupe de fromage frais', '1 fruit'],
+    garnitures: {
+      thon: 'Thon nature',
+      poulet: '4 tranches de poulet/dinde halal',
+      oeufs: '2 œufs durs'
+    },
+    macros: { kcal: 540, g: 76, p: 37, l: 7 }
+  },
+
+  // Ajustements de la balance (valeurs estimées)
+  // "Sans tartines" = collation de 17 h sans les 2 tartines (70 g pain + 15 g beurre de cacahuète)
+  sansTartines: { kcal: 390, g: 58, p: 15, l: 11 },
+  // "En plus le soir" = 1 banane + 250 ml de lait avant de dormir
+  extraSoir: {
+    nom: 'Banane + lait',
+    ingredients: ['1 banane', '250 ml de lait'],
+    macros: { kcal: 250, g: 39, p: 9, l: 4 }
+  },
+
+  collation17: {
+    nom: 'Yaourt, flocons, banane',
+    ingredients: ['250 g yaourt nature', '40 g flocons', '1 banane',
+                  '2 tartines (70 g pain) + 15 g beurre de cacahuète'],
+    macros: { kcal: 660, g: 96, p: 25, l: 20 }
+  },
+
+  // Dîner (midi) et souper (soir) : quantités crues, 1 portion
+  plats: {
+    A: {
+      nom: 'Poulet-riz',
+      ingredients: ['110 g riz', '150 g filet de poulet', '200 g légumes', "12 g huile d'olive"],
+      macros: { kcal: 710, g: 94, p: 44, l: 17 }
+    },
+    B: {
+      nom: 'Bœuf-pâtes',
+      ingredients: ['110 g pâtes', '150 g bœuf haché 5 %', '200 g légumes (sauce tomate)', '12 g huile'],
+      macros: { kcal: 740, g: 88, p: 46, l: 22 }
+    },
+    C: {
+      nom: 'Dinde-patates',
+      ingredients: ['450 g pommes de terre (ou patates douces)', '150 g dinde',
+                    '200 g haricots verts', '12 g huile'],
+      macros: { kcal: 670, g: 87, p: 47, l: 15 }
+    },
+    D: {
+      nom: 'Poisson-riz',
+      ingredients: ['110 g riz', '180 g cabillaud ou colin', '200 g légumes', '12 g huile'],
+      macros: { kcal: 690, g: 94, p: 43, l: 15 }
+    },
+    E: {
+      nom: 'Kefta-semoule',
+      ingredients: ['110 g semoule', '150 g bœuf haché 5 %', '200 g légumes', '12 g huile'],
+      note: 'Kefta : oignon râpé, persil, cumin, coriandre.',
+      macros: { kcal: 730, g: 88, p: 46, l: 21 }
+    }
+  },
+
+  // ===== Menu de la semaine (0 = lundi … 6 = dimanche) =====
+  // dej = déjeuner (6 h), garniture = sandwich de 10 h, diner = midi, souper = soir.
+  // "texte" remplace le nom du plat quand c'est spécial (le dimanche).
+  jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
+  menu: [
+    { dej: 'A', garniture: 'thon',   diner: { plat: 'A' }, souper: { plat: 'B' } },
+    { dej: 'B', garniture: 'poulet', diner: { plat: 'A' }, souper: { plat: 'B' } },
+    { dej: 'A', garniture: 'oeufs',  diner: { plat: 'A' }, souper: { plat: 'D' } },
+    { dej: 'C', garniture: 'thon',   diner: { plat: 'D' }, souper: { plat: 'E' } },
+    { dej: 'A', garniture: 'poulet', diner: { plat: 'E' }, souper: { plat: 'C' } },
+    { dej: 'B', garniture: 'thon',   diner: { plat: 'A' }, souper: { plat: 'E' } },
+    { dej: 'A', garniture: 'oeufs',
+      diner:  { plat: 'A', texte: 'Couscous de maman (ou A)', court: 'Couscous' },
+      souper: { plat: 'A', texte: 'Libre, même structure (ou A)', court: 'Libre' } }
+  ],
+
+  // Petits rappels affichés dans "Aujourd'hui" (0 = lundi … 6 = dimanche)
+  rappels: {
+    1: ['Ce soir : sors la boîte du mercredi midi du congélateur.'],
+    2: ['Pesée ce matin, à jeun, en caleçon.', "Après l'école : préparation des 5 boîtes (onglet Prép)."],
+    5: ['Courses de la semaine (onglet Courses).'],
+    6: ['Préparation des 5 boîtes de la semaine (onglet Prép).']
+  },
+
+  // Les 5 repas d'une journée, dans l'ordre
+  momentsDuJour: [
+    { id: 'dej',     heure: '6 h',  nom: 'Déjeuner' },
+    { id: 'coll10',  heure: '10 h', nom: 'Collation' },
+    { id: 'diner',   heure: 'Midi', nom: 'Dîner' },
+    { id: 'coll17',  heure: '17 h', nom: 'Collation' },
+    { id: 'souper',  heure: 'Soir', nom: 'Souper' }
+  ],
+
+  // ===== Préparation =====
+  preparation: [
+    {
+      id: 'dimanche',
+      titre: 'Dimanche',
+      duree: 'environ 1 h 30',
+      boites: '5 boîtes',
+      lots: [
+        '3 × A Poulet-riz (330 g riz, 450 g poulet, 600 g légumes, 3 c. à soupe d\'huile) → lundi, mardi et mercredi dîner',
+        '2 × B Bœuf-pâtes (220 g pâtes, 300 g bœuf haché, 400 g légumes : oignon, courgette, tomates concassées, 2 c. à soupe d\'huile) → lundi et mardi souper'
+      ],
+      etapes: [
+        'Poulet en cubes + paprika, cumin, ail, sel. Au four 200 °C, 20 min.',
+        'Riz : 12 min.',
+        'Légumes à la poêle ou à la vapeur.',
+        'Bœuf + oignon à la poêle, puis courgette et tomates 15 min.',
+        'Pâtes al dente, puis mélanger avec la sauce au bœuf.',
+        'Laisser refroidir, puis répartir dans les 5 boîtes.',
+        'La boîte du mercredi midi va au congélateur (la sortir mardi soir).'
+      ]
+    },
+    {
+      id: 'mercredi',
+      titre: 'Mercredi après l\'école',
+      duree: 'environ 1 h 15',
+      boites: '5 boîtes',
+      lots: [
+        '2 × D Poisson-riz (220 g riz, 360 g cabillaud ou colin, 400 g légumes, 2 c. à soupe d\'huile) → mercredi souper et jeudi dîner',
+        '2 × E Kefta-semoule (220 g semoule, 300 g bœuf haché, 400 g légumes, 2 c. à soupe d\'huile) → jeudi souper et vendredi dîner',
+        '1 × C Dinde-patates (150 g dinde, 450 g pommes de terre, 200 g haricots verts, 1 c. à soupe d\'huile) → vendredi souper'
+      ],
+      etapes: [
+        'Poisson au four 200 °C, 12-15 min, avec citron et épices.',
+        'Kefta en boulettes, à la poêle ou au four 15 min.',
+        'Dinde en cubes à la poêle.',
+        'Pommes de terre en dés à l\'air fryer, 20 min à 200 °C.',
+        'Riz (12 min) et semoule (eau bouillante, couvercle 5 min).',
+        'Légumes à la poêle ou à la vapeur.',
+        'Laisser refroidir, puis répartir dans les 5 boîtes.'
+      ]
+    }
+  ],
+  conservation: [
+    'Frigo : 3 jours maximum.',
+    'Réchauffer 2-3 min au micro-ondes, couvercle entrouvert.',
+    'Sortir la viande et le poisson du congélateur la veille.'
+  ],
+  materiel: [
+    '10 boîtes en verre de 800 à 1000 ml',
+    '2 petites boîtes de 400-500 ml',
+    '1 boîte à sandwich'
+  ],
+
+  // ===== Courses (samedi, Aldi/Lidl + boucherie halal, environ 60 à 70 €) =====
+  courses: [
+    {
+      rayon: 'Viandes et poisson',
+      articles: ['Filet de poulet 600 g', 'Bœuf haché maigre 750 g', 'Escalope de dinde 150 g',
+                 'Cabillaud ou colin surgelé 360 g', 'Tranches de poulet/dinde halal, 1 paquet (160 g)',
+                 'Thon nature, 3 boîtes']
+    },
+    {
+      rayon: 'Féculents',
+      articles: ['Riz 1 kg', 'Pâtes 250 g', 'Semoule 350 g', 'Pommes de terre 500 g',
+                 'Petits pains de 120 g (13)', "Flocons d'avoine 600 g", 'Céréales, 1 petite boîte',
+                 'Beurre de cacahuète, 1 pot (350 g)']
+    },
+    {
+      rayon: 'Frais',
+      articles: ['Lait demi-écrémé 2 L', 'Yaourt nature, 7 pots de 250 g', 'Œufs, 12',
+                 'Fromage frais, 1 petite boîte', 'Bananes, 11', 'Pommes ou oranges, 9']
+    },
+    {
+      rayon: 'Légumes (environ 3 kg)',
+      articles: ['Brocoli 800 g', 'Courgettes 600 g', 'Carottes 400 g', 'Haricots verts 200 g',
+                 'Poivrons ou épinards 400 g', 'Oignons 300 g', 'Tomates concassées, 1 boîte',
+                 'Tomate + concombre + salade (sandwichs)']
+    },
+    {
+      rayon: 'Placard',
+      articles: ["Huile d'olive 500 ml", 'Miel, 1 petit pot',
+                 'Épices : paprika, cumin, coriandre, ras el hanout, ail',
+                 'Persil ou coriandre frais', 'Citron']
+    }
+  ],
+
+  // ===== Règles de la balance (chaque mercredi matin, à jeun) =====
+  regles: [
+    'Gain attendu : +0,4 kg par semaine.',
+    'Moins de +0,5 kg sur 2 semaines : ajouter 1 banane + 250 ml de lait avant de dormir (+250 kcal).',
+    'Plus de +0,6 kg en une semaine : retirer les 2 tartines de la collation de 17 h.',
+    'À 59,5 kg : arrêter de monter, passer en maintien (retirer les 2 tartines).',
+    'Ne jamais dépasser 60,0 kg à la pesée de compétition.'
+  ]
+};
