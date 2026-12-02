@@ -597,6 +597,14 @@ function pageObjectif() {
     </section>
 
     <section class="carte">
+      <h2>Thème</h2>
+      <div class="choix-theme">
+        ${[['sombre', '🌙 Sombre'], ['clair', '☀️ Clair']].map(([id, nom]) =>
+          `<button class="bouton ${Stock.lire('theme', 'sombre') === id ? 'choisi' : ''}" data-action="theme" data-id="${id}">${nom}</button>`).join('')}
+      </div>
+    </section>
+
+    <section class="carte">
       <h2>Mes données</h2>
       <p class="petit">Tes pesées et tes cases cochées restent seulement dans ce téléphone.
         Fais une copie de temps en temps (ou avant de changer de téléphone).</p>
@@ -725,6 +733,10 @@ contenu.addEventListener('click', e => {
     }
   } else if (action === 'exporter') {
     exporter();
+  } else if (action === 'theme') {
+    Stock.ecrire('theme', id);
+    appliquerTheme();
+    rafraichir();
   }
 });
 
@@ -739,6 +751,16 @@ contenu.addEventListener('submit', e => {
   rafraichir();
   document.querySelector('.message')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
+
+// ===== Thème sombre (par défaut) ou clair =====
+function appliquerTheme() {
+  const clair = Stock.lire('theme', 'sombre') === 'clair';
+  if (clair) document.documentElement.dataset.theme = 'clair';
+  else delete document.documentElement.dataset.theme;
+  // Couleur de la barre du téléphone (en haut)
+  document.querySelector('meta[name=theme-color]').content = clair ? '#16181d' : '#08090b';
+}
+appliquerTheme();
 
 ouvrir(location.hash.slice(1) || 'jour');
 

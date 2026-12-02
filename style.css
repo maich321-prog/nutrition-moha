@@ -1,18 +1,57 @@
 /* ===== Couleurs et tailles (à changer ici) ===== */
+/* Thème sombre (par défaut) */
 :root {
+  --fond: #0f1114;
+  --carte: #1a1d23;
+  --texte: #f1f2f4;
+  --gris: #9aa0ab;
+  --ligne: #2a2e36;
+  --accent: #ff5a3c;      /* rouge gant de boxe */
+  --accent-doux: #3a1d17;
+  --vert: #2fbf71;
+  --vert-doux: #14301f;
+  --nuit: #08090b;        /* barre du haut et barre d'onglets */
+  --champ: #12151a;       /* fond des cases et des champs */
+  --coche-bord: #4a4f59;
+  --jaune-fond: #3a2f12;
+  --jaune-texte: #f6c453;
+  --rappel: #231d10;
+  --kcal-fond: #f1f2f4;
+  --kcal-texte: #16181d;
+  --glu: #f0b44c;
+  --lip: #6ea8ff;
+  --attendu: #7c828d;
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --rayon: 16px;
+  --barre: 64px;          /* hauteur de la barre d'onglets */
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Thème clair (bouton dans l'onglet Objectif) */
+:root[data-theme="clair"] {
   --fond: #f4f2ee;
   --carte: #ffffff;
   --texte: #16181d;
   --gris: #6b6f78;
   --ligne: #e4e1da;
-  --accent: #e0452b;      /* rouge gant de boxe */
+  --accent: #e0452b;
   --accent-doux: #fde8e3;
   --vert: #1f9d5c;
   --vert-doux: #e2f5ea;
-  --nuit: #16181d;        /* barre du haut et barre d'onglets */
-  --rayon: 16px;
-  --barre: 64px;          /* hauteur de la barre d'onglets */
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --nuit: #16181d;
+  --champ: #ffffff;
+  --coche-bord: #c9c5bc;
+  --jaune-fond: #fff1c9;
+  --jaune-texte: #6b4700;
+  --rappel: #fff8e6;
+  --kcal-fond: #16181d;
+  --kcal-texte: #ffffff;
+  --glu: #b7791f;
+  --lip: #2b6cb0;
+  --attendu: #9aa0ab;
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.06);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -53,7 +92,7 @@ html, body {
   border-radius: var(--rayon);
   padding: 16px;
   margin-bottom: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--ombre);
 }
 
 .vide {
@@ -125,7 +164,7 @@ h3 { font-size: 1rem; margin: 14px 0 8px; }
   font-size: 0.85rem;
   vertical-align: middle;
 }
-.badge.dej { background: #fff1c9; color: #8a5a00; }
+.badge.dej { background: var(--jaune-fond); color: var(--jaune-texte); }
 .badge.plat { background: var(--accent-doux); color: var(--accent); }
 h3 .badge { margin-right: 8px; }
 
@@ -139,11 +178,11 @@ h3 .badge { margin-right: 8px; }
   color: var(--gris);
 }
 .mac b { color: var(--texte); }
-.mac.kcal { background: var(--nuit); color: #c9ccd3; }
-.mac.kcal b { color: #fff; }
-.mac.glu b { color: #b7791f; }
+.mac.kcal { background: var(--kcal-fond); color: var(--kcal-texte); opacity: 0.95; }
+.mac.kcal b { color: var(--kcal-texte); }
+.mac.glu b { color: var(--glu); }
 .mac.pro b { color: var(--accent); }
-.mac.lip b { color: #2b6cb0; }
+.mac.lip b { color: var(--lip); }
 
 /* ===== Recettes ===== */
 .ingredients { margin: 0; padding-left: 20px; line-height: 1.6; }
@@ -248,21 +287,21 @@ h3 .badge { margin-right: 8px; }
   border-radius: 50%;
   border: 0;
   background: var(--carte);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--ombre);
   font-size: 1.6rem;
   line-height: 1;
   color: var(--texte);
   cursor: pointer;
 }
 
-.rappel { background: #fff8e6; }
+.rappel { background: var(--rappel); }
 .rappel ul { margin: 0; padding-left: 20px; line-height: 1.5; font-size: 0.92rem; }
 .ajuste {
   margin: 10px 0 0;
   padding: 8px 10px;
   border-radius: 10px;
-  background: #fff1c9;
-  color: #6b4700;
+  background: var(--jaune-fond);
+  color: var(--jaune-texte);
   font-size: 0.82rem;
 }
 
@@ -300,8 +339,8 @@ h3 .badge { margin-right: 8px; }
   width: 28px;
   height: 28px;
   border-radius: 9px;
-  border: 2px solid #c9c5bc;
-  background: #fff;
+  border: 2px solid var(--coche-bord);
+  background: var(--champ);
   display: grid;
   place-items: center;
   transition: background 0.15s, border-color 0.15s;
@@ -333,7 +372,7 @@ h3 .badge { margin-right: 8px; }
   font: inherit;
   font-size: 1.05rem;
   color: var(--texte);
-  background: #fff;
+  background: var(--champ);
   width: 100%;
 }
 .form-pesee input:focus { outline: none; border-color: var(--accent); }
@@ -343,9 +382,9 @@ h3 .badge { margin-right: 8px; }
 .message h2 { margin-bottom: 6px; }
 .message p { margin: 0; line-height: 1.45; }
 .message .petit { margin-top: 8px; }
-.message.plus { border-color: #d69e2e; }
-.message.moins { border-color: #d69e2e; }
-.message.maintien { border-color: #2b6cb0; }
+.message.plus { border-color: var(--glu); }
+.message.moins { border-color: var(--glu); }
+.message.maintien { border-color: var(--lip); }
 .message.alerte { border-color: var(--accent); background: var(--accent-doux); }
 
 .graphique { width: 100%; height: auto; display: block; }
@@ -353,14 +392,14 @@ h3 .badge { margin-right: 8px; }
 .g-texte { font-size: 10px; fill: var(--gris); }
 .g-rouge { fill: var(--accent); font-weight: 700; }
 .g-limite { stroke: var(--accent); stroke-width: 2; }
-.g-attendu { fill: none; stroke: #9aa0ab; stroke-width: 2; stroke-dasharray: 5 4; }
+.g-attendu { fill: none; stroke: var(--attendu); stroke-width: 2; stroke-dasharray: 5 4; }
 .g-reel { fill: none; stroke: var(--vert); stroke-width: 3; stroke-linejoin: round; }
-.g-point { fill: #fff; stroke: var(--vert); stroke-width: 2.5; }
+.g-point { fill: var(--carte); stroke: var(--vert); stroke-width: 2.5; }
 .g-point.trop { stroke: var(--accent); }
 .g-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.75rem; color: var(--gris); }
 .g-legende i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 4px; }
 .l-reel { border-top: 3px solid var(--vert); }
-.l-attendu { border-top: 2px dashed #9aa0ab; }
+.l-attendu { border-top: 2px dashed var(--attendu); }
 .l-limite { border-top: 2px solid var(--accent); }
 
 .historique { list-style: none; margin: 0; padding: 0; }
@@ -406,3 +445,7 @@ h3 .badge { margin-right: 8px; }
   letter-spacing: 0.04em;
   vertical-align: middle;
 }
+
+/* ===== Choix du thème ===== */
+.choix-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.bouton.choisi { border-color: var(--accent); background: var(--accent-doux); color: var(--texte); }
