@@ -6,16 +6,17 @@ const { PLAN, repartir, noteEspacement } = new Function(
   lire('data.js') + lire('planning.js') + ';return { PLAN, repartir, noteEspacement };')();
 console.log('Calcul du menu :', Date.now() - t0, 'ms');
 const cases = PLAN.menu.flatMap(m => [m.diner.plat, m.souper.plat]);
-PLAN.menu.forEach((m, i) => console.log(PLAN.jours[i].padEnd(9), m.dej, m.garniture.padEnd(7), m.diner.plat, m.souper.plat));
+PLAN.menu.forEach((m, i) => console.log(PLAN.jours[i].padEnd(9), m.dej, m.diner.plat, m.souper.plat));
 PLAN.preparation.forEach(s => console.log(s.titre, s.lots, s.etapes));
 
 // Quantités inchangées
 const compter = l => l.reduce((o, x) => ({ ...o, [x]: (o[x] || 0) + 1 }), {});
 assert.deepEqual(compter(cases.slice(0, 12)), PLAN.frequences.plats);
 assert.deepEqual(compter(PLAN.menu.map(m => m.dej)), PLAN.frequences.dejeuner);
-assert.deepEqual(compter(PLAN.menu.map(m => m.garniture)), PLAN.frequences.garnitures);
 // Plus de semoule nulle part
 assert(!/semoule|couscous|boulgour/i.test(JSON.stringify(PLAN)));
+// Plus de collations ni de sandwich : le gainer les remplace
+assert(!/tartine|sandwich|collation|garniture/i.test(JSON.stringify(PLAN)));
 // La boîte congelée supporte le congélateur
 assert(PLAN.plats[cases[PLAN.caseCongelee]].congelation !== false);
 
@@ -30,7 +31,7 @@ const suites = (c, p) => {
 };
 const memeJour = (c, p) => c.some((x, k) => k % p && c[k - 1] === x);
 console.log('Deux jours de suite, plats :', suites(cases, 2),
-  'déjeuners :', suites(PLAN.menu.map(m => m.dej), 1), 'garnitures :', suites(PLAN.menu.map(m => m.garniture), 1));
+  'déjeuners :', suites(PLAN.menu.map(m => m.dej), 1));
 assert(!memeJour(cases, 2));
 // Écart minimum : 3 cases = 36 h
 for (const l of 'ABCDE') {

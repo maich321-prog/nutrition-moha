@@ -91,7 +91,7 @@ function peseeAvant(liste, i, min, max) {
 
 // Rejoue toutes les pesées dans l'ordre et applique les règles.
 // Résultat : l'ajustement en cours + le message de la dernière pesée.
-// niveau : -1 = sans les 2 tartines, 0 = normal, +1 = banane + lait le soir
+// niveau : -1 = gainer sans beurre de cacahuète, 0 = normal, +1 = banane + lait le soir
 function analyser() {
   const liste = lesPesees();
   let niveau = 0;
@@ -111,29 +111,29 @@ function analyser() {
     if (p.kg > PLAN.objectif) {
       maintien = true;
       m = { type: 'alerte', titre: 'Attention : plus de 60,0 kg !',
-            texte: "Tu dépasses ta catégorie. Retire les 2 tartines de 17 h et pas d'extra. Parles-en à ton coach avant la prochaine compétition." };
+            texte: "Tu dépasses ta catégorie. Retire le beurre de cacahuète du gainer et pas d'extra. Parles-en à ton coach avant la prochaine compétition." };
     } else if (p.kg >= PLAN.maintienDes) {
       maintien = true;
       m = { type: 'maintien', titre: 'Objectif atteint : maintien',
-            texte: 'Tu es à 59,5 kg ou plus. On arrête de monter : retire les 2 tartines de la collation de 17 h. Ne jamais dépasser 60,0 kg à la pesée.' };
+            texte: 'Tu es à 59,5 kg ou plus. On arrête de monter : retire le beurre de cacahuète du gainer. Ne jamais dépasser 60,0 kg à la pesée.' };
     } else if (maintien && p.kg < 59.2) {
       maintien = false;
       niveau = 0;
       m = { type: 'plus', titre: 'Tu redescends',
-            texte: 'Tu es passé sous 59,2 kg : remets les 2 tartines de 17 h (plan normal).' };
+            texte: 'Tu es passé sous 59,2 kg : remets le beurre de cacahuète dans le gainer (plan normal).' };
     } else if (maintien) {
       m = { type: 'maintien', titre: 'Maintien',
-            texte: 'Reste comme ça, sans les 2 tartines de 17 h.' };
+            texte: 'Reste comme ça, sans beurre de cacahuète dans le gainer.' };
     } else if (gain7 !== null && gain7 > 0.6) {
       niveau = Math.max(-1, niveau - 1);
       m = { type: 'moins', titre: 'Ça monte trop vite',
-            texte: `${signe(gain7)} kg en une semaine (plus de +0,6). Retire les 2 tartines de la collation de 17 h.` };
+            texte: `${signe(gain7)} kg en une semaine (plus de +0,6). Retire le beurre de cacahuète du gainer.` };
     } else if (gain14 !== null && gain14 < 0.5) {
       niveau = Math.min(1, niveau + 1);
       m = { type: 'plus', titre: 'Ça ne monte pas assez',
             texte: `${signe(gain14)} kg sur 2 semaines (moins de +0,5). ` +
                    (niveau === 1 ? 'Ajoute 1 banane + 250 ml de lait avant de dormir (+250 kcal).'
-                                 : 'Remets les 2 tartines de la collation de 17 h.') };
+                                 : 'Remets le beurre de cacahuète dans le gainer.') };
     } else if (p.depart) {
       m = { type: 'ok', titre: 'Départ', texte: 'Point de départ du plan : 55,6 kg. Prochaine pesée mercredi prochain, à jeun.' };
     } else {
@@ -153,8 +153,8 @@ function analyser() {
 const AJUSTEMENTS = {
   normal:   { nom: 'Plan normal', texte: 'Tout le plan, sans changement.' },
   plus:     { nom: 'En plus', texte: '+ 1 banane et 250 ml de lait avant de dormir.' },
-  moins:    { nom: 'Sans tartines', texte: 'Collation de 17 h sans les 2 tartines.' },
-  maintien: { nom: 'Maintien', texte: 'Collation de 17 h sans les 2 tartines. Rester sous 60,0 kg.' }
+  moins:    { nom: 'Gainer léger', texte: 'Gainer sans les 25 g de beurre de cacahuète.' },
+  maintien: { nom: 'Maintien', texte: 'Gainer sans les 25 g de beurre de cacahuète. Rester sous 60,0 kg.' }
 };
 
 // =====================================================================
@@ -168,15 +168,11 @@ function repasDuJour(i, ajustement = analyser().ajustement) {
     let r;
     if (moment.id === 'dej') {
       r = { lettre: m.dej, type: 'dej', ...PLAN.dejeuner[m.dej], recette: 'dej-' + m.dej };
-    } else if (moment.id === 'coll10') {
-      const garniture = PLAN.collation10.garnitures[m.garniture];
-      r = { ...PLAN.collation10, recette: 'coll10',
-            ingredients: PLAN.collation10.ingredients.map(x => x.startsWith('1 garniture') ? garniture : x) };
-    } else if (moment.id === 'coll17') {
-      r = { ...PLAN.collation17, recette: 'coll17' };
+    } else if (moment.id === 'gainer') {
+      r = { ...PLAN.gainer, recette: 'gainer' };
       if (ajustement === 'moins' || ajustement === 'maintien') {
-        r = { ...r, macros: PLAN.sansTartines, ajuste: 'Sans les 2 tartines (règle de la balance).',
-              ingredients: r.ingredients.filter(x => !x.includes('tartines')) };
+        r = { ...r, macros: PLAN.gainerLeger, ajuste: 'Sans le beurre de cacahuète (règle de la balance).',
+              ingredients: r.ingredients.filter(x => !x.includes('cacahuète')) };
       }
     } else {
       const choix = m[moment.id];
@@ -309,8 +305,6 @@ function cocherRepas(id, coche) {
 // =====================================================================
 //  ONGLET SEMAINE
 // =====================================================================
-const GARNI_COURT = { thon: 'Thon', poulet: 'Poulet', oeufs: 'Œufs' };
-
 function pageSemaine() {
   const auj = indexJour();
   const { ajustement } = analyser();
@@ -321,13 +315,12 @@ function pageSemaine() {
       <tr class="${i === auj ? 'aujourdhui' : ''}">
         <th scope="row">${PLAN.jours[i].slice(0, 3)}${i === auj ? '<em>auj.</em>' : ''}</th>
         <td>${badge(m.dej, 'dej')}</td>
-        <td><small>${GARNI_COURT[m.garniture]}</small></td>
         <td>${plat(m.diner)}</td>
         <td>${plat(m.souper)}</td>
         <td class="num">${nf(t.kcal)}</td>
       </tr>
       <tr class="detail ${i === auj ? 'aujourdhui' : ''}">
-        <td colspan="6">${t.g} g gluc. · ${t.p} g prot. · ${t.l} g lip.</td>
+        <td colspan="5">${t.g} g gluc. · ${t.p} g prot. · ${t.l} g lip.</td>
       </tr>`;
   }).join('');
 
@@ -338,12 +331,12 @@ function pageSemaine() {
     <div class="carte tableau-carte">
       <table class="semaine">
         <thead>
-          <tr><th></th><th>Déj.</th><th>10 h</th><th>Dîner</th><th>Souper</th><th class="num">kcal</th></tr>
+          <tr><th></th><th>Déj.</th><th>Dîner</th><th>Souper</th><th class="num">kcal</th></tr>
         </thead>
         <tbody>${lignes}</tbody>
       </table>
     </div>
-    <p class="note">Collation de 17 h tous les jours. Cible : environ ${nf(PLAN.cible.kcal)} kcal,
+    <p class="note">Gainer à 16 h tous les jours. Cible : environ ${nf(PLAN.cible.kcal)} kcal,
       ${PLAN.cible.g} g gluc., ${PLAN.cible.p} g prot., ${PLAN.cible.l} g lip.
       ${ajustement !== 'normal' ? `<br>Totaux avec l'ajustement en cours : ${AJUSTEMENTS[ajustement].nom}.` : ''}</p>
     <div class="carte">
@@ -447,17 +440,14 @@ function carteRecette(r, lettre, type, extra = '', id = '') {
 }
 
 function pageRecettes() {
-  const c10 = PLAN.collation10;
-  const garnis = `<p class="sous">Garniture selon le jour :</p>${liste(Object.values(c10.garnitures))}`;
   return `
     <h2 class="section">Déjeuner · 6 h</h2>
     ${Object.entries(PLAN.dejeuner).map(([l, r]) => carteRecette(r, l, 'dej', '', 'dej-' + l)).join('')}
 
     <div class="carte rappel"><b>🍞 Le pain en tranches ou en baguette</b><p class="petit">${PLAN.reperePain}</p></div>
 
-    <h2 class="section">Collations</h2>
-    ${carteRecette({ ...c10, nom: '10 h · ' + c10.nom }, '', '', garnis, 'coll10')}
-    ${carteRecette({ ...PLAN.collation17, nom: '17 h · ' + PLAN.collation17.nom }, '', '', '', 'coll17')}
+    <h2 class="section">Gainer · 16 h</h2>
+    ${carteRecette(PLAN.gainer, '', '', '', 'gainer')}
 
     <h2 class="section">Dîner et souper</h2>
     <p class="note">Quantités crues, pour 1 portion.</p>

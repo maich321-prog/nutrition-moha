@@ -29,36 +29,26 @@ const PLAN = {
     }
   },
 
-  collation10: {
-    nom: 'Sandwich',
-    ingredients: ['120 g pain (1 petit pain, ou ½ baguette, ou 3 à 4 tranches)', '1 garniture (voir le menu du jour)', 'Crudités',
-                  '1 c. à soupe de fromage frais', '1 fruit'],
-    garnitures: {
-      thon: 'Thon nature',
-      poulet: '4 tranches de poulet/dinde halal',
-      oeufs: '2 œufs durs'
-    },
-    macros: { kcal: 540, g: 76, p: 37, l: 7 }
+  // Gainer maison : remplace les collations de 10 h et de 17 h (valeurs estimées)
+  gainer: {
+    nom: 'Gainer maison',
+    ingredients: ['600 ml lait demi-écrémé', "100 g flocons d'avoine", '2 bananes',
+                  '250 g skyr nature', '25 g beurre de cacahuète', '20 g miel'],
+    note: 'Tout mixer 1 minute. Tu peux le faire le matin et le garder au frais dans une gourde fermée ; secoue avant de boire. Trop épais : ajoute un peu d\'eau. Tu peux le boire en 2 fois.',
+    macros: { kcal: 1235, g: 174, p: 66, l: 29 }
   },
+  // "Sans beurre de cacahuète" = le gainer sans les 25 g de beurre de cacahuète
+  gainerLeger: { kcal: 1090, g: 169, p: 60, l: 17 },
 
   // Repères pour le pain (valeurs moyennes)
   reperePain: '1 tranche de pain ≈ 35 g · 1 baguette ≈ 250 g (½ baguette ≈ 125 g, ¼ ≈ 60-70 g). Pèse une fois ton pain pour vérifier.',
 
-  // Ajustements de la balance (valeurs estimées)
-  // "Sans tartines" = collation de 17 h sans les 2 tartines (70 g pain + 15 g beurre de cacahuète)
-  sansTartines: { kcal: 390, g: 58, p: 15, l: 11 },
+  // Ajustement "en plus" de la balance (valeurs estimées)
   // "En plus le soir" = 1 banane + 250 ml de lait avant de dormir
   extraSoir: {
     nom: 'Banane + lait',
     ingredients: ['1 banane', '250 ml de lait'],
     macros: { kcal: 250, g: 39, p: 9, l: 4 }
-  },
-
-  collation17: {
-    nom: 'Yaourt, flocons, banane',
-    ingredients: ['250 g yaourt nature', '40 g flocons', '1 banane',
-                  '2 tartines (70 g pain : 2 tranches, ou ¼ de baguette) + 15 g beurre de cacahuète'],
-    macros: { kcal: 660, g: 96, p: 25, l: 20 }
   },
 
   // Dîner (midi) et souper (soir) : quantités crues, 1 portion
@@ -122,7 +112,6 @@ const PLAN = {
   jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
   frequences: {
     dejeuner:   { A: 4, B: 2, C: 1 },
-    garnitures: { thon: 3, poulet: 2, oeufs: 2 },
     plats:      { A: 4, B: 2, C: 1, D: 2, E: 3 }  // 12 repas, sans le dimanche
   },
   // Repas qui ne bougent pas (6 = dimanche). "plat" = plat de remplacement et macros comptées.
@@ -146,9 +135,8 @@ const PLAN = {
   // Les 5 repas d'une journée, dans l'ordre
   momentsDuJour: [
     { id: 'dej',     heure: '6 h',  nom: 'Déjeuner' },
-    { id: 'coll10',  heure: '10 h', nom: 'Collation' },
     { id: 'diner',   heure: 'Midi', nom: 'Dîner' },
-    { id: 'coll17',  heure: '17 h', nom: 'Collation' },
+    { id: 'gainer',  heure: '16 h', nom: 'Gainer' },
     { id: 'souper',  heure: 'Soir', nom: 'Souper' }
   ],
 
@@ -166,7 +154,8 @@ const PLAN = {
   materiel: [
     '5 boîtes en verre de 800 à 1000 ml (lavées puis réutilisées le mercredi ; une 6e en réserve si tu veux)',
     '2 petites boîtes de 400-500 ml',
-    '1 boîte à sandwich'
+    '1 mixeur (blender)',
+    '1 gourde ou shaker de 1 L qui ferme bien'
   ],
 
   // ===== Courses (samedi, Aldi/Lidl + boucherie halal, environ 60 à 70 €) =====
@@ -174,29 +163,27 @@ const PLAN = {
     {
       rayon: 'Viandes et poisson',
       articles: ['Filet de poulet 600 g', 'Bœuf haché maigre 750 g', 'Escalope de dinde 150 g',
-                 'Cabillaud ou colin surgelé 360 g', 'Tranches de poulet/dinde halal, 1 paquet (160 g)',
-                 'Thon nature, 3 boîtes']
+                 'Cabillaud ou colin surgelé 360 g']
     },
     {
       rayon: 'Féculents',
       articles: ['Riz 1 kg', 'Pâtes 250 g', 'Pommes de terre 2 kg',
-                 'Pain : 13 petits pains de 120 g (ou 6 baguettes, ou 2 pains tranchés de 800 g)', "Flocons d'avoine 600 g", 'Céréales, 1 petite boîte',
+                 'Pain : 1 baguette (ou 6 tranches), pour le déjeuner B', "Flocons d'avoine 1 kg", 'Céréales, 1 petite boîte',
                  'Beurre de cacahuète, 1 pot (350 g)']
     },
     {
       rayon: 'Frais',
-      articles: ['Lait demi-écrémé 2 L', 'Yaourt nature, 7 pots de 250 g + 1 petit (sauce blanche)', 'Œufs, 12',
-                 'Fromage frais, 1 petite boîte', 'Bananes, 11', 'Pommes ou oranges, 9']
+      articles: ['Lait demi-écrémé 6 L', 'Skyr nature, 1,75 kg (7 × 250 g, pour le gainer)', 'Yaourt nature, 2 petits pots (déjeuner C + sauce blanche)', 'Œufs, 6',
+                 'Bananes, 18', 'Pommes ou oranges, 2']
     },
     {
       rayon: 'Légumes (environ 3 kg)',
       articles: ['Brocoli 800 g', 'Courgettes 600 g', 'Carottes 400 g', 'Haricots verts 200 g',
-                 'Poivrons 500 g', 'Oignons 400 g', 'Tomates concassées, 1 boîte',
-                 'Tomate + concombre + salade (sandwichs)']
+                 'Poivrons 500 g', 'Oignons 400 g', 'Tomates concassées, 1 boîte']
     },
     {
       rayon: 'Placard',
-      articles: ["Huile d'olive 500 ml", 'Miel, 1 petit pot',
+      articles: ["Huile d'olive 500 ml", 'Miel, 1 pot (250 g)',
                  'Épices : paprika, cumin, coriandre, ras el hanout, ail',
                  'Persil ou coriandre frais', 'Citron']
     }
@@ -206,8 +193,8 @@ const PLAN = {
   regles: [
     'Gain attendu : +0,4 kg par semaine.',
     'Moins de +0,5 kg sur 2 semaines : ajouter 1 banane + 250 ml de lait avant de dormir (+250 kcal).',
-    'Plus de +0,6 kg en une semaine : retirer les 2 tartines de la collation de 17 h.',
-    'À 59,5 kg : arrêter de monter, passer en maintien (retirer les 2 tartines).',
+    'Plus de +0,6 kg en une semaine : retirer le beurre de cacahuète du gainer.',
+    'À 59,5 kg : arrêter de monter, passer en maintien (gainer sans beurre de cacahuète).',
     'Ne jamais dépasser 60,0 kg à la pesée de compétition.'
   ]
 };

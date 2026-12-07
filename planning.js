@@ -78,9 +78,8 @@ function genererMenu(plan) {
     bonus: cases => plan.preparation.reduce((t, s) => t + new Set(s.cases.map(c => cases[c])).size, 0) * 5
   });
   const dej = repartir({ nombre: nbJours, quantites: f.dejeuner });
-  const garniture = repartir({ nombre: nbJours, quantites: f.garnitures });
   return plan.jours.map((_, i) => ({
-    dej: dej[i], garniture: garniture[i],
+    dej: dej[i],
     diner: special[i * 2] || { plat: plats[i * 2] },
     souper: special[i * 2 + 1] || { plat: plats[i * 2 + 1] }
   }));
