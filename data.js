@@ -136,9 +136,9 @@ const PLAN = {
   // Les 5 repas d'une journée, dans l'ordre
   momentsDuJour: [
     { id: 'dej',     heure: '6 h',  nom: 'Déjeuner' },
-    { id: 'diner',   heure: 'Midi', nom: 'Dîner' },
+    { id: 'diner',   heure: '12 h', nom: 'Dîner' },
     { id: 'gainer',  heure: '16 h', nom: 'Gainer' },
-    { id: 'souper',  heure: 'Soir', nom: 'Souper' }
+    { id: 'souper',  heure: '21 h', nom: 'Souper (après l’entraînement)' }
   ],
 
   // ===== Préparation =====
