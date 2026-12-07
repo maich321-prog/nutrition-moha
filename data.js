@@ -29,16 +29,17 @@ const PLAN = {
     }
   },
 
-  // Gainer maison : remplace les collations de 10 h et de 17 h (valeurs estimées)
+  // Gainer : remplace les collations de 10 h et de 17 h.
+  // Mass Gainer en poudre (Bulk, 1 dose = 155 g : 572 kcal, 84 g gluc., 43 g prot. selon l'étiquette ; lipides estimés)
   gainer: {
-    nom: 'Gainer maison',
-    ingredients: ['600 ml lait demi-écrémé', "100 g flocons d'avoine", '2 bananes',
-                  '250 g skyr nature', '25 g beurre de cacahuète', '20 g miel'],
-    note: 'Tout mixer 1 minute. Tu peux le faire le matin et le garder au frais dans une gourde fermée ; secoue avant de boire. Trop épais : ajoute un peu d\'eau. Tu peux le boire en 2 fois.',
-    macros: { kcal: 1235, g: 174, p: 66, l: 29 }
+    nom: 'Gainer',
+    ingredients: ['1 dose de Mass Gainer (155 g de poudre)', '500 ml lait demi-écrémé', '1 banane',
+                  "50 g flocons d'avoine", '15 g beurre de cacahuète'],
+    note: 'Tout mixer 1 minute (ou shaker bien secoué, sans les flocons). Tu peux le faire le matin et le garder au frais dans une gourde fermée. Trop épais : ajoute un peu d’eau. Tu peux le boire en 2 fois.',
+    macros: { kcal: 1185, g: 168, p: 72, l: 25 }
   },
-  // "Sans beurre de cacahuète" = le gainer sans les 25 g de beurre de cacahuète
-  gainerLeger: { kcal: 1090, g: 169, p: 60, l: 17 },
+  // "Sans beurre de cacahuète" = le gainer sans les 15 g de beurre de cacahuète
+  gainerLeger: { kcal: 1095, g: 165, p: 68, l: 18 },
 
   // Repères pour le pain (valeurs moyennes)
   reperePain: '1 tranche de pain ≈ 35 g · 1 baguette ≈ 250 g (½ baguette ≈ 125 g, ¼ ≈ 60-70 g). Pèse une fois ton pain pour vérifier.',
@@ -173,8 +174,8 @@ const PLAN = {
     },
     {
       rayon: 'Frais',
-      articles: ['Lait demi-écrémé 6 L', 'Skyr nature, 1,75 kg (7 × 250 g, pour le gainer)', 'Yaourt nature, 2 petits pots (déjeuner C + sauce blanche)', 'Œufs, 6',
-                 'Bananes, 18', 'Pommes ou oranges, 2']
+      articles: ['Lait demi-écrémé 5 L', 'Yaourt nature, 2 petits pots (déjeuner C + sauce blanche)', 'Œufs, 6',
+                 'Bananes, 11', 'Pommes ou oranges, 2']
     },
     {
       rayon: 'Légumes (environ 3 kg)',
@@ -182,8 +183,12 @@ const PLAN = {
                  'Poivrons 500 g', 'Oignons 400 g', 'Tomates concassées, 1 boîte']
     },
     {
+      rayon: 'Compléments',
+      articles: ['Mass Gainer 2,5 kg (16 doses, environ 2 semaines) : vérifie le logo halal sur le paquet']
+    },
+    {
       rayon: 'Placard',
-      articles: ["Huile d'olive 500 ml", 'Miel, 1 pot (250 g)',
+      articles: ["Huile d'olive 500 ml", 'Miel, 1 petit pot',
                  'Épices : paprika, cumin, coriandre, ras el hanout, ail',
                  'Persil ou coriandre frais', 'Citron']
     }

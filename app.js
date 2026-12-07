@@ -153,8 +153,8 @@ function analyser() {
 const AJUSTEMENTS = {
   normal:   { nom: 'Plan normal', texte: 'Tout le plan, sans changement.' },
   plus:     { nom: 'En plus', texte: '+ 1 banane et 250 ml de lait avant de dormir.' },
-  moins:    { nom: 'Gainer léger', texte: 'Gainer sans les 25 g de beurre de cacahuète.' },
-  maintien: { nom: 'Maintien', texte: 'Gainer sans les 25 g de beurre de cacahuète. Rester sous 60,0 kg.' }
+  moins:    { nom: 'Gainer léger', texte: 'Gainer sans les 15 g de beurre de cacahuète.' },
+  maintien: { nom: 'Maintien', texte: 'Gainer sans les 15 g de beurre de cacahuète. Rester sous 60,0 kg.' }
 };
 
 // =====================================================================
